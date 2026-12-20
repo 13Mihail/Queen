@@ -87,7 +87,8 @@ void queen_p(int j, int n,int * ch, int mat[20][20], int *Q)
 
 int main()
 {
-    int v, rez, n, ch=0;
+    int v, rez, n;
+    long int ch=0;
     rez = scanf("%d%d", &n, &v);
     if (v==0 && n>0 && rez==2)        
     {
