@@ -1,83 +1,75 @@
 #include <stdio.h>
 #include <stdlib.h>
-void queen_k(int j, int n,int * ch, int * s, int *r,int *l, int *Q)
+int queen_k(int * stolb, int *diog_poboch,int *diog_glavn, int stroka, int n,long int count)
 {
-    for (int i=0;i<n;i++)
+    if (!stolb || !diog_poboch || !diog_glavn)
+        return -1;
+    for (int stolb_index=0;stolb_index<n;stolb_index++)
     {
-        if (s[i]==0 && r[j-i+n-1]==0 && l[j+i]==0)
+        if (stolb[stolb_index]==0 && diog_poboch[stroka-stolb_index+n-1]==0 && diog_glavn[stroka+stolb_index]==0)
         {
-            s[i]=1;
-            r[j-i+n-1]=1;
-            l[j+i]=1;
-            Q[j]=i+1;
-            if (j==n-1)
+            stolb[stolb_index]=1;
+            diog_poboch[stroka-stolb_index+n-1]=1;
+            diog_glavn[stroka+stolb_index]=1;
+            if (stroka==n-1)
             {
-                *ch=*ch+1;
-                for (int k=0;k<n;k++)
-                {
-                    printf("%d",Q[k]);
-                }
-                printf("\n");
-             } 
+                count=count+1;
+            } 
             else 
-                queen_k(j+1,n,ch,s,r,l,Q);
-            s[i]=0;
-            r[j-i+n-1]=0;
-            l[j+i]=0;
+                count=queen_k(stolb,diog_poboch,diog_glavn,stroka+1,n,count);
+            stolb[stolb_index]=0;
+            diog_poboch[stroka-stolb_index+n-1]=0;
+            diog_glavn[stroka+stolb_index]=0;
         }
-    }  
+    }
+    return count;  
 }
 
 
 
 
-void queen_p(int j, int n,int * ch, int mat[20][20], int *Q)
+int queen_p(int mat[20][20],int stroka, int n,long int count)
 {
-    for (int i=0;i<n;i++)
+    for (int stolb_index=0;stolb_index<n;stolb_index++)
     {
-        char k=1;
-        
+        char bezopas=1;
+
         for (int i1=0;i1<n;i1++)
         {
-            if (mat[i1][i]==1)
+            if (mat[i1][stolb_index]==1)
             {
-                k=0;
+                bezopas=0;
             }
         }
-        int ir1=j-1, ir2=i+1;
-        while (ir1>=0 && ir2<n)
+        int diog_poboch_1=stroka-1, diog_poboch_2=stolb_index+1;
+        while (diog_poboch_1>=0 && diog_poboch_2<n)
         {
-            if (mat[ir1][ir2]==1)
-                k=0;
-            ir1-=1;
-            ir2+=1;
+            if (mat[diog_poboch_1][diog_poboch_2]==1)
+                bezopas=0;
+            diog_poboch_1-=1;
+            diog_poboch_2+=1;
         }
-        int il1=j-1 , il2=i-1;
-        while (il1>=0 && il2>=0)
+        int diog_glavn_1=stroka-1 , diog_glavn_2=stolb_index-1;
+        while (diog_glavn_1>=0 && diog_glavn_2>=0)
         {
-            if (mat[il1][il2]==1)
-                k=0;
-            il1-=1;
-            il2-=1;
+            if (mat[diog_glavn_1][diog_glavn_2]==1)
+                bezopas=0;
+            diog_glavn_1-=1;
+            diog_glavn_2-=1;
         }
-        if (k==1)
+        if (bezopas)
         {
-            mat[j][i]=1;
-            Q[j]=i+1;
-            if (j==n-1)
+            mat[stroka][stolb_index]=1;
+            if (stroka==n-1)
             {
-                *ch=*ch+1;
-                for (int t=0;t<n;t++)
-                {
-                    printf("%d",Q[t]);
-                }
-                printf("\n");
+                count=count+1;
             } 
             else 
-                queen_p(j+1,n,ch,mat,Q);
-            mat[j][i]=0;
+                count=queen_p(mat,stroka+1,n,count);
+            mat[stroka][stolb_index]=0;
         }    
     }
+    return count;
 }
 
 
@@ -87,35 +79,44 @@ void queen_p(int j, int n,int * ch, int mat[20][20], int *Q)
 
 int main()
 {
-    int v, rez, n;
-    long int ch=0;
-    rez = scanf("%d%d", &n, &v);
-    if (v==0 && n>0 && rez==2)        
+    int variant, rez, n;
+    long int count=0;
+    rez = scanf("%d%d", &n, &variant);
+    if (variant==0 && n>0 && rez==2)        
     {
-        int* Q = (int*) calloc(n,sizeof(int));
-        int* s = (int*) calloc(n,sizeof(int));
-        int* r = (int*) calloc((2*n-1),sizeof(int));
-        int* l = (int*) calloc((2*n-1),sizeof(int));
-        if (s && r && l && Q)
-        {
-            queen_k(0,n,&ch,s,r,l,Q);
-            printf("%d", ch);
-        }    
-        free(s);
-        free(r);
-        free(l);
-        free(Q);
+        int* stolb = (int*) calloc(n,sizeof(int));
+        int* diog_poboch = (int*) calloc((2*n-1),sizeof(int));
+        int* diog_glavn = (int*) calloc((2*n-1),sizeof(int));
+        
+        count=queen_k(stolb,diog_poboch,diog_glavn,0,n,0);
+        printf("%ld", count);
+            
+        free(stolb);
+        free(diog_poboch);
+        free(diog_glavn);
     }  
-    if (v==1 && n>0 && rez==2)        
+    if (variant==1 && n>0 && rez==2)        
     {
-        int* Q = (int*) calloc(n,sizeof(int));
-        if (Q)
-        {
-            int mat[20][20]={0};
-            queen_p(0,n,&ch,mat,Q);
-            printf("%d", ch);
-        }    
-        free(Q);
+        int mat[20][20]={0};
+        count=queen_p(mat,0,n,0);
+        printf("%ld", count);
     } 
     return 0;
-}         
+} 
+
+
+
+/*
+  vhod    vihod
+1 0 / 1 1	= 1	
+2 0 / 2 1	= 0	
+3 0 / 3 1	= 0
+4 0 / 4 1	= 2	
+5 0 / 5 1 =	10	
+8 0 / 8 1	= 92	
+10 0 / 10 1 = 724
+12 0 / 12 1 = 14200
+0 0 / -5 1 = empty output 
+4 2 / 4 -1  =  empty output
+abc 0 	 =   empty output
+*/        
